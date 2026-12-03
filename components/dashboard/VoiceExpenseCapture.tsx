@@ -62,6 +62,7 @@ export function VoiceExpenseCapture({
   });
   const [message, setMessage] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const listeningTimeoutRef = useRef<number | null>(null);
   const [state, formAction, pending] = useActionState(
     createTransaction,
     initialState,
@@ -97,6 +98,10 @@ export function VoiceExpenseCapture({
     return () => {
       window.removeEventListener(VOICE_DRAFTS_EVENT, refreshDrafts);
       window.removeEventListener(OPEN_VOICE_CAPTURE_EVENT, openCapture);
+      recognitionRef.current?.stop();
+      if (listeningTimeoutRef.current !== null) {
+        window.clearTimeout(listeningTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -106,6 +111,10 @@ export function VoiceExpenseCapture({
   }
 
   function startListening() {
+    if (isListening) {
+      return;
+    }
+
     const speechWindow = window as SpeechWindow;
     const Recognition =
       speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
@@ -125,23 +134,42 @@ export function VoiceExpenseCapture({
       setManualSelection(null);
       setManualDate(null);
       setTranscript(event.results[0]?.[0]?.transcript ?? "");
+      recognition.stop();
     };
     recognition.onerror = () => {
       setMessage("No he podido escuchar la frase. Puedes escribirla manualmente.");
       setIsListening(false);
+      if (listeningTimeoutRef.current !== null) {
+        window.clearTimeout(listeningTimeoutRef.current);
+        listeningTimeoutRef.current = null;
+      }
     };
     recognition.onend = () => {
       recognitionRef.current = null;
       setIsListening(false);
+      if (listeningTimeoutRef.current !== null) {
+        window.clearTimeout(listeningTimeoutRef.current);
+        listeningTimeoutRef.current = null;
+      }
     };
     setMessage("");
     setIsListening(true);
     recognitionRef.current = recognition;
     recognition.start();
+    listeningTimeoutRef.current = window.setTimeout(() => {
+      recognition.stop();
+      setIsListening(false);
+      setMessage("He parado el micrófono tras 15 segundos. Puedes volver a intentarlo.");
+    }, 15000);
   }
 
   function stopListening() {
     recognitionRef.current?.stop();
+    if (listeningTimeoutRef.current !== null) {
+      window.clearTimeout(listeningTimeoutRef.current);
+      listeningTimeoutRef.current = null;
+    }
+    setIsListening(false);
   }
 
   function saveDraft() {
@@ -212,14 +240,17 @@ export function VoiceExpenseCapture({
               <button
                 aria-label="Cerrar captura por voz"
                 className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border-soft text-slate-500 hover:bg-surface-muted"
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  stopListening();
+                  setIsOpen(false);
+                }}
                 type="button"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex items-start gap-2">
               <textarea
                 className="min-h-24 flex-1 resize-none rounded-lg border border-border-soft px-3 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                 onChange={(event) => {
@@ -230,20 +261,38 @@ export function VoiceExpenseCapture({
                 placeholder="Añade 13,99 euros de gasolina"
                 value={transcript}
               />
-              <button
-                aria-label={isListening ? "Parar dictado" : "Dictar gasto"}
-                className={cn(
-                  "flex size-14 shrink-0 items-center justify-center self-start rounded-lg text-white shadow-sm transition",
-                  isListening
-                    ? "bg-rose-600 hover:bg-rose-700"
-                    : "bg-brand hover:bg-brand-strong",
-                )}
-                onClick={isListening ? stopListening : startListening}
-                type="button"
-              >
-                {isListening ? <MicOff size={22} /> : <Mic size={22} />}
-              </button>
+              <div className="flex shrink-0 flex-col items-center gap-1">
+                <button
+                  aria-label={isListening ? "Parar dictado" : "Dictar gasto"}
+                  className={cn(
+                    "flex size-14 items-center justify-center rounded-lg text-white shadow-sm transition",
+                    isListening
+                      ? "bg-rose-600 ring-4 ring-rose-100 hover:bg-rose-700"
+                      : "bg-brand hover:bg-brand-strong",
+                  )}
+                  onClick={isListening ? stopListening : startListening}
+                  type="button"
+                >
+                  {isListening ? <MicOff size={22} /> : <Mic size={22} />}
+                </button>
+                <span
+                  aria-live="polite"
+                  className={cn(
+                    "text-[10px] font-bold uppercase tracking-wide",
+                    isListening ? "text-rose-700" : "text-slate-400",
+                  )}
+                >
+                  {isListening ? "Parar" : "Hablar"}
+                </span>
+              </div>
             </div>
+
+            {isListening ? (
+              <p className="mt-2 flex items-center gap-2 rounded-md bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
+                <span className="size-2 animate-pulse rounded-full bg-rose-600" />
+                ESCUCHANDO · pulsa el botón rojo para parar
+              </p>
+            ) : null}
 
             {transcript ? (
               <div className="mt-4 rounded-lg border border-teal-200 bg-teal-50/70 p-4">
