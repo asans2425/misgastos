@@ -5,8 +5,14 @@ import {
 } from "@/lib/auth/initialization";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function prepareCurrentUser() {
-  const supabase = await createSupabaseServerClient();
+type ServerSupabaseClient = Awaited<
+  ReturnType<typeof createSupabaseServerClient>
+>;
+
+export async function prepareCurrentUser(
+  supabaseClient?: ServerSupabaseClient,
+) {
+  const supabase = supabaseClient ?? (await createSupabaseServerClient());
   const {
     data: { user },
     error,

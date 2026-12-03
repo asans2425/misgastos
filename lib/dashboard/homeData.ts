@@ -21,6 +21,7 @@ type CategoryRow = {
 };
 
 type SubcategoryRow = {
+  category_id: string | null;
   id: string;
   name: string;
 };
@@ -238,7 +239,13 @@ function normalizeRpcHomeData(payload: RpcPayload): AppHomeData | null {
     },
     quickActions: toRows<QuickActionRow>(payload.quickActions),
     selectedMonth,
-    subcategories: toRows<SubcategoryRow>(payload.subcategories),
+    subcategories: toRows<SubcategoryRow>(payload.subcategories).map(
+      (subcategory) => ({
+        category_id: subcategory.category_id ?? null,
+        id: subcategory.id,
+        name: subcategory.name,
+      }),
+    ),
     transactionRows: toRows<TransactionRow>(payload.transactions).map(
       (transaction) => ({
         ...transaction,
@@ -246,6 +253,33 @@ function normalizeRpcHomeData(payload: RpcPayload): AppHomeData | null {
       }),
     ),
   };
+}
+
+async function ensureSubcategoryCategories({
+  subcategories,
+  supabase,
+  userId,
+}: {
+  subcategories: SubcategoryRow[];
+  supabase: Supabase;
+  userId: string;
+}) {
+  if (
+    subcategories.length === 0 ||
+    subcategories.every((subcategory) => subcategory.category_id)
+  ) {
+    return subcategories;
+  }
+
+  const { data, error } = await supabase
+    .from("subcategories")
+    .select("id,name,category_id")
+    .eq("user_id", userId)
+    .eq("is_active", true);
+
+  throwIfSupabaseError(error);
+
+  return data ?? subcategories;
 }
 
 async function loadLegacyHomeData({
@@ -272,7 +306,7 @@ async function loadLegacyHomeData({
       .eq("is_active", true),
     supabase
       .from("subcategories")
-      .select("id,name")
+      .select("id,name,category_id")
       .eq("user_id", userId)
       .eq("is_active", true),
     supabase
@@ -359,7 +393,7 @@ export async function loadAppHomeData({
   selectedMonthParam?: string;
   supabase: Supabase;
   userId: string;
-}) {
+}): Promise<AppHomeData> {
   const { data, error } = await supabase.rpc("get_app_home_data", {
     p_selected_month: selectedMonthParam ?? null,
   });
@@ -370,6 +404,11 @@ export async function loadAppHomeData({
     if (normalized) {
       return {
         ...normalized,
+        subcategories: await ensureSubcategoryCategories({
+          subcategories: normalized.subcategories,
+          supabase,
+          userId,
+        }),
         quickActions: await sortQuickActionsByHabit({
           quickActions: normalized.quickActions,
           supabase,

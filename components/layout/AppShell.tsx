@@ -4,6 +4,7 @@ import { UserMenu } from "@/components/layout/UserMenu";
 import { FirstUseGuide } from "@/components/onboarding/FirstUseGuide";
 import { MoneyFlowLogo } from "@/components/ui/MoneyFlowLogo";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { PendingNotifications } from "@/components/layout/PendingNotifications";
 
 type AppShellProps = Readonly<{
   avatarUrl?: string | null;
@@ -35,6 +36,7 @@ export function AppShell({
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <PendingNotifications />
               <FirstUseGuide />
               <UserMenu
                 avatarUrl={avatarUrl}

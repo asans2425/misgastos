@@ -75,7 +75,7 @@ export async function authenticateWithPassword(
 
     if (data.user && data.session) {
       try {
-        await prepareCurrentUser();
+        await prepareCurrentUser(supabase);
       } catch (error) {
         if (isSupabaseSchemaMissingError(error)) {
           return {
@@ -109,7 +109,7 @@ export async function authenticateWithPassword(
   }
 
   try {
-    await prepareCurrentUser();
+    await prepareCurrentUser(supabase);
   } catch (error) {
     if (isSupabaseSchemaMissingError(error)) {
       return {

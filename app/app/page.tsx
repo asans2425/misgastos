@@ -184,6 +184,16 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
     subcategoryName:
       subcategoriesById.get(action.subcategory_id ?? "")?.name ?? null,
   }));
+  const expenseOptions = categories.map((category) => ({
+    categoryId: category.id,
+    categoryName: category.name,
+    subcategories: subcategories
+      .filter((subcategory) => subcategory.category_id === category.id)
+      .map((subcategory) => ({
+        id: subcategory.id,
+        name: subcategory.name,
+      })),
+  }));
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -243,7 +253,12 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
         totalExpenses={summary.totalExpenses}
       />
 
-      <QuickActionsPanel actions={quickActionItems} />
+      <QuickActionsPanel
+        accountId={defaultAccountId}
+        actions={quickActionItems}
+        expenseOptions={expenseOptions}
+        today={today}
+      />
 
       <section className="rounded-lg border border-border-soft bg-surface p-4 shadow-sm">
         <div className="mb-4 flex items-center justify-between gap-3">

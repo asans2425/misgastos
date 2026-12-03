@@ -12,6 +12,10 @@ import {
   X,
 } from "lucide-react";
 import { createQuickExpense, type QuickExpenseState } from "@/app/app/actions";
+import {
+  VoiceExpenseCapture,
+} from "@/components/dashboard/VoiceExpenseCapture";
+import type { ExpenseCategoryOption } from "@/lib/finance/parseExpenseCapture";
 import { cn } from "@/lib/utils/cn";
 
 type QuickActionItem = {
@@ -24,8 +28,11 @@ type QuickActionItem = {
 };
 
 type QuickActionsPanelProps = Readonly<{
+  accountId: string;
   actions: QuickActionItem[];
   className?: string;
+  expenseOptions: readonly ExpenseCategoryOption[];
+  today: string;
 }>;
 
 const initialState: QuickExpenseState = {};
@@ -119,7 +126,13 @@ function ModalForm({
   );
 }
 
-export function QuickActionsPanel({ actions, className }: QuickActionsPanelProps) {
+export function QuickActionsPanel({
+  accountId,
+  actions,
+  className,
+  expenseOptions,
+  today,
+}: QuickActionsPanelProps) {
   const router = useRouter();
   const [activeAction, setActiveAction] = useState<QuickActionItem | null>(null);
   const [showHabituals, setShowHabituals] = useState(false);
@@ -143,8 +156,8 @@ export function QuickActionsPanel({ actions, className }: QuickActionsPanelProps
           className,
         )}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
             <h2 className="text-sm font-semibold text-slate-950 sm:text-base">
               AÑADIR GASTO RÁPIDO
             </h2>
@@ -152,14 +165,21 @@ export function QuickActionsPanel({ actions, className }: QuickActionsPanelProps
               Elige uno de tus gastos más habituales.
             </p>
           </div>
-          <Link
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-brand px-3 text-xs font-semibold text-white transition hover:bg-brand-strong sm:text-sm"
-            href="/app/add"
-          >
-            <ListPlus aria-hidden="true" size={16} />
-            <span className="hidden min-[520px]:inline">Movimiento completo</span>
-            <span className="min-[520px]:hidden">Completo</span>
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <VoiceExpenseCapture
+              accountId={accountId}
+              options={expenseOptions}
+              today={today}
+            />
+            <Link
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-brand px-3 text-xs font-semibold text-white transition hover:bg-brand-strong sm:h-10 sm:text-sm"
+              href="/app/add"
+            >
+              <ListPlus aria-hidden="true" size={16} />
+              <span className="hidden min-[520px]:inline">Movimiento completo</span>
+              <span className="min-[520px]:hidden">Completo</span>
+            </Link>
+          </div>
         </div>
 
         <button

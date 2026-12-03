@@ -54,7 +54,7 @@ export async function GET(request: Request) {
       secure: requestUrl.protocol === "https:",
     });
   } else {
-    await prepareCurrentUser();
+      await prepareCurrentUser(supabase);
   }
 
   return NextResponse.redirect(new URL(next, requestUrl.origin));
