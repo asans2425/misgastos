@@ -57,6 +57,7 @@ export function VoiceExpenseCapture({
     subcategoryId: string;
   } | null>(null);
   const [manualDate, setManualDate] = useState<string | null>(null);
+  const [manualDescription, setManualDescription] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<VoiceDraft[]>(() => {
     return readVoiceDrafts();
   });
@@ -72,9 +73,12 @@ export function VoiceExpenseCapture({
     () => parseExpenseCapture(transcript, options),
     [options, transcript],
   );
-  const resolvedCategoryId = manualSelection?.categoryId || parsed.categoryId;
-  const resolvedSubcategoryId =
-    manualSelection?.subcategoryId || parsed.subcategoryId || "";
+  const resolvedCategoryId = manualSelection
+    ? manualSelection.categoryId
+    : parsed.categoryId;
+  const resolvedSubcategoryId = manualSelection
+    ? manualSelection.subcategoryId
+    : parsed.subcategoryId || "";
   const selectedCategoryId = manualSelection?.categoryId || parsed.categoryId || "";
   const selectedSubcategoryId =
     manualSelection?.subcategoryId || parsed.subcategoryId || "";
@@ -83,6 +87,7 @@ export function VoiceExpenseCapture({
   );
   const availableSubcategories = selectedCategory?.subcategories ?? [];
   const selectedDate = manualDate ?? parsed.date ?? today;
+  const resolvedDescription = manualDescription ?? parsed.description;
   const canConfirm = Boolean(accountId && parsed.amount !== null && resolvedCategoryId);
 
   useEffect(() => {
@@ -133,6 +138,7 @@ export function VoiceExpenseCapture({
     recognition.onresult = (event) => {
       setManualSelection(null);
       setManualDate(null);
+      setManualDescription(null);
       setTranscript(event.results[0]?.[0]?.transcript ?? "");
       recognition.stop();
     };
@@ -183,7 +189,7 @@ export function VoiceExpenseCapture({
       categoryId: manualSelection?.categoryId ?? parsed.categoryId,
       date: selectedDate,
       id: crypto.randomUUID(),
-      label: parsed.description,
+      label: resolvedDescription,
       subcategoryId: manualSelection?.subcategoryId ?? parsed.subcategoryId,
       text: transcript.trim(),
     };
@@ -197,6 +203,7 @@ export function VoiceExpenseCapture({
   function restoreDraft(draft: VoiceDraft) {
     setTranscript(draft.text);
     setManualDate(draft.date);
+    setManualDescription(draft.label);
     setManualSelection({
       categoryId: draft.categoryId ?? "",
       subcategoryId: draft.subcategoryId ?? "",
@@ -256,6 +263,7 @@ export function VoiceExpenseCapture({
                 onChange={(event) => {
                   setManualSelection(null);
                   setManualDate(null);
+                  setManualDescription(null);
                   setTranscript(event.target.value);
                 }}
                 placeholder="Añade 13,99 euros de gasolina"
@@ -365,6 +373,21 @@ export function VoiceExpenseCapture({
               </div>
             ) : null}
 
+            {transcript ? (
+              <label className="mt-4 block space-y-1.5">
+                <span className="text-sm font-medium text-slate-700">
+                  Descripción
+                </span>
+                <input
+                  className="box-border h-11 min-w-0 max-w-full w-full rounded-md border border-border-soft bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  onChange={(event) => setManualDescription(event.target.value)}
+                  placeholder="Ej. Compra de gasolina"
+                  type="text"
+                  value={resolvedDescription}
+                />
+              </label>
+            ) : null}
+
             {state.error || message ? (
               <p className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 {state.error ?? message}
@@ -378,7 +401,7 @@ export function VoiceExpenseCapture({
               <input name="accountId" type="hidden" value={accountId} />
               <input name="categoryId" type="hidden" value={resolvedCategoryId ?? ""} />
               <input name="subcategoryId" type="hidden" value={resolvedSubcategoryId} />
-              <input name="description" type="hidden" value={parsed.description} />
+              <input name="description" type="hidden" value={resolvedDescription} />
               <button
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-border-soft px-4 text-sm font-semibold text-slate-700 hover:bg-surface-muted disabled:opacity-50"
                 disabled={!transcript.trim()}
