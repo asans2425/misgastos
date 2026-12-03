@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { CalendarDays, ChevronDown, Loader2 } from "lucide-react";
 
 type MonthPickerCardProps = Readonly<{
@@ -23,6 +23,26 @@ export function MonthPickerCard({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const monthInputRef = useRef<HTMLInputElement>(null);
+
+  function openMonthPicker() {
+    const input = monthInputRef.current;
+
+    if (!input) {
+      return;
+    }
+
+    if (typeof input.showPicker === "function") {
+      try {
+        input.showPicker();
+        return;
+      } catch {
+        // Some browsers only allow showPicker from a direct user gesture.
+      }
+    }
+
+    input.focus();
+  }
 
   return (
     <section
@@ -43,7 +63,10 @@ export function MonthPickerCard({
           </div>
         </div>
 
-        <label className="relative flex h-10 shrink-0 items-center overflow-hidden rounded-md border border-border-soft bg-white px-2.5 text-sm font-semibold text-slate-950 shadow-sm transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+        <label
+          className="relative flex h-10 shrink-0 cursor-pointer items-center overflow-hidden rounded-md border border-border-soft bg-white px-2.5 text-sm font-semibold text-slate-950 shadow-sm transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20"
+          onClick={openMonthPicker}
+        >
           <span className="sr-only">Mes</span>
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             {monthLabel}
@@ -73,6 +96,7 @@ export function MonthPickerCard({
                 router.push(`${pathname}?${params.toString()}`);
               });
             }}
+            ref={monthInputRef}
             type="month"
           />
         </label>
