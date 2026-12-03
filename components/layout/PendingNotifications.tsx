@@ -109,7 +109,7 @@ export function PendingNotifications() {
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-lg border border-border-soft bg-white shadow-xl">
+        <div className="fixed left-3 right-3 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-lg border border-border-soft bg-white shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[min(360px,calc(100vw-2rem))] sm:max-h-none sm:overflow-hidden">
           <div className="flex items-start justify-between gap-3 border-b border-border-soft px-4 py-3">
             <div>
               <p className="text-sm font-semibold text-slate-950">Pendientes</p>

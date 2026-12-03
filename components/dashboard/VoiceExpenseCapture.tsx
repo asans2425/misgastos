@@ -196,7 +196,7 @@ export function VoiceExpenseCapture({
 
       {isOpen ? (
         <div className="fixed inset-0 z-50 flex items-end bg-slate-950/45 p-0 sm:items-center sm:justify-center sm:p-4">
-          <div className="max-h-[92dvh] w-full overflow-y-auto rounded-t-xl bg-white p-4 shadow-2xl sm:max-w-lg sm:rounded-xl sm:p-6">
+          <div className="box-border max-h-[92dvh] w-full max-w-full overflow-x-hidden overflow-y-auto rounded-t-xl bg-white p-4 shadow-2xl sm:max-w-lg sm:rounded-xl sm:p-6">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-brand">
@@ -262,17 +262,17 @@ export function VoiceExpenseCapture({
 
             {transcript ? (
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                <label className="block space-y-1.5">
+                <label className="block min-w-0 space-y-1.5">
                   <span className="text-sm font-medium text-slate-700">Fecha</span>
                   <input
-                    className="h-11 w-full rounded-md border border-border-soft bg-white px-3 text-sm"
+                    className="box-border h-11 min-w-0 max-w-full w-full rounded-md border border-border-soft bg-white px-3 text-sm"
                     onChange={(event) => setManualDate(event.target.value)}
                     required
                     type="date"
                     value={selectedDate}
                   />
                 </label>
-                <label className="block space-y-1.5">
+                <label className="block min-w-0 space-y-1.5">
                   <span className="text-sm font-medium text-slate-700">Categoría</span>
                   <select
                     className="h-11 w-full rounded-md border border-border-soft bg-white px-3 text-sm"
@@ -292,7 +292,7 @@ export function VoiceExpenseCapture({
                     ))}
                   </select>
                 </label>
-                <label className="block space-y-1.5">
+                <label className="block min-w-0 space-y-1.5">
                   <span className="text-sm font-medium text-slate-700">Subcategoría</span>
                   <select
                     className="h-11 w-full rounded-md border border-border-soft bg-white px-3 text-sm"
